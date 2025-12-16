@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building a Temporal Workflow Builder from Scratch - Developer Tutorial</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+
+        h1 {
+            color: #6366f1;
+            font-size: 2.5em;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #6366f1;
+            page-break-before: always;
+        }
+
+        h1:first-of-type {
+            page-break-before: avoid;
+        }
+
+        h2 {
+            color: #4f46e5;
+            font-size: 1.8em;
+            margin: 30px 0 15px 0;
+            padding-top: 20px;
+        }
+
+        h3 {
+            color: #8b5cf6;
+            font-size: 1.3em;
+            margin: 20px 0 10px 0;
+        }
+
+        p {
+            margin: 10px 0;
+            text-align: justify;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #e74c3c;
+        }
+
+        pre {
+            background: #1a1a24;
+            color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border-left: 4px solid #6366f1;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        ul,
+        ol {
+            margin: 10px 0 10px 30px;
+        }
+
+        li {
+            margin: 5px 0;
+        }
+
+        .cover-page {
+            text-align: center;
+            padding: 100px 0;
+            page-break-after: always;
+        }
+
+        .cover-title {
+            font-size: 3em;
+            color: #6366f1;
+            margin-bottom: 20px;
+        }
+
+        .cover-subtitle {
+            font-size: 1.5em;
+            color: #8b5cf6;
+            margin-bottom: 40px;
+        }
+
+        .cover-description {
+            font-size: 1.1em;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .toc {
+            page-break-after: always;
+        }
+
+        .toc h2 {
+            color: #6366f1;
+            border-bottom: 2px solid #6366f1;
+            padding-bottom: 10px;
+        }
+
+        .toc ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .toc li {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .toc a {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .highlight-box {
+            background: #f0f9ff;
+            border-left: 4px solid #6366f1;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .success-box {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .error-box {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #6366f1;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        .architecture-diagram {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            h1,
+            h2,
+            h3 {
+                page-break-after: avoid;
+            }
+
+            pre,
+            .highlight-box,
+            .warning-box,
+            .success-box,
+            .error-box {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cover-page">
+        <h1 class="cover-title">Building a Temporal Workflow Builder</h1>
+        <p class="cover-subtitle">A Complete Developer Tutorial</p>
+        <div class="cover-description">
+            <p>Learn how to build a production-ready workflow builder for Temporal using React Flow, TypeScript, and
+                modern web technologies.</p>
+            <p style="margin-top: 40px; color: #999;">Created: December 2024</p>
+        </div>
+    </div>
+
+    <div class="toc">
+        <h2>Table of Contents</h2>
+        <ul>
+            <li><a href="#introduction">1. Introduction</a></li>
+            <li><a href="#prerequisites">2. Prerequisites</a></li>
+            <li><a href="#project-setup">3. Project Setup</a></li>
+            <li><a href="#architecture">4. Architecture Overview</a></li>
+            <li><a href="#design-system">5. Design System</a></li>
+            <li><a href="#type-definitions">6. Type Definitions</a></li>
+            <li><a href="#state-management">7. State Management</a></li>
+            <li><a href="#api-integration">8. API Integration</a></li>
+            <li><a href="#custom-nodes">9. Custom Node Components</a></li>
+            <li><a href="#workflow-canvas">10. Workflow Canvas</a></li>
+            <li><a href="#ui-components">11. UI Components</a></li>
+            <li><a href="#testing">12. Testing & Verification</a></li>
+            <li><a href="#deployment">13. Deployment</a></li>
+            <li><a href="#best-practices">14. Best Practices</a></li>
+        </ul>
+    </div>
+
+    <h1 id="introduction">1. Introduction</h1>
+
+    <p>This tutorial walks you through building a production-ready workflow builder for Temporal using React Flow.
+        You'll learn how to create a drag-and-drop interface with custom nodes, state management, API integration, and a
+        premium dark mode UI.</p>
+
+    <div class="highlight-box">
+        <h3>What You'll Build:</h3>
+        <ul>
+            <li>A visual workflow designer with drag-and-drop functionality</li>
+            <li>Custom node types for different Temporal workflow components</li>
+            <li>Properties panel for node configuration</li>
+            <li>Integration with Temporal backend APIs</li>
+            <li>Import/export functionality</li>
+            <li>Real-time workflow validation</li>
+        </ul>
+    </div>
+
+    <h3>Technologies Used</h3>
+    <table>
+        <tr>
+            <th>Technology</th>
+            <th>Purpose</th>
+            <th>Version</th>
+        </tr>
+        <tr>
+            <td>React</td>
+            <td>UI Framework</td>
+            <td>18+</td>
+        </tr>
+        <tr>
+            <td>TypeScript</td>
+            <td>Type Safety</td>
+            <td>5+</td>
+        </tr>
+        <tr>
+            <td>React Flow</td>
+            <td>Workflow Canvas</td>
+            <td>11+</td>
+        </tr>
+        <tr>
+            <td>Zustand</td>
+            <td>State Management</td>
+            <td>5+</td>
+        </tr>
+        <tr>
+            <td>Axios</td>
+            <td>HTTP Client</td>
+            <td>1+</td>
+        </tr>
+        <tr>
+            <td>Vite</td>
+            <td>Build Tool</td>
+            <td>7+</td>
+        </tr>
+    </table>
+
+    <h1 id="prerequisites">2. Prerequisites</h1>
+
+    <p>Before starting, ensure you have:</p>
+
+    <ul>
+        <li><strong>Node.js 18+</strong> and npm installed</li>
+        <li>Basic knowledge of <strong>React</strong> and <strong>TypeScript</strong></li>
+        <li>Understanding of <strong>REST APIs</strong></li>
+        <li>Familiarity with <strong>Temporal</strong> concepts (workflows, activities)</li>
+        <li>A code editor (VS Code recommended)</li>
+    </ul>
+
+    <h1 id="project-setup">3. Project Setup</h1>
+
+    <h2>Step 1: Initialize Vite Project</h2>
+
+    <p>Create a new Vite project with React and TypeScript:</p>
+
+    <pre><code># Create project directory
+mkdir temporal-workflow-builder
+cd temporal-workflow-builder
+
+# Initialize Vite with React + TypeScript + SWC
+npx -y create-vite@latest ./ --template react-swc-ts --no-interactive
+
+# Install base dependencies
+npm install</code></pre>
+
+    <div class="highlight-box">
+        <h3>Why Vite?</h3>
+        <ul>
+            <li>Lightning-fast HMR (Hot Module Replacement)</li>
+            <li>Optimized production builds</li>
+            <li>Native ES modules support</li>
+            <li>Better developer experience than Create React App</li>
+        </ul>
+    </div>
+
+    <h2>Step 2: Install Required Dependencies</h2>
+
+    <pre><code>npm install reactflow zustand axios lucide-react react-hot-toast</code></pre>
+
+    <table>
+        <tr>
+            <th>Package</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>reactflow</td>
+            <td>Professional workflow canvas library</td>
+        </tr>
+        <tr>
+            <td>zustand</td>
+            <td>Lightweight state management</td>
+        </tr>
+        <tr>
+            <td>axios</td>
+            <td>Promise-based HTTP client</td>
+        </tr>
+        <tr>
+            <td>lucide-react</td>
+            <td>Modern icon library</td>
+        </tr>
+        <tr>
+            <td>react-hot-toast</td>
+            <td>Toast notifications</td>
+        </tr>
+    </table>
+
+    <h2>Step 3: Project Structure</h2>
+
+    <pre><code>src/
+├── components/
+│   ├── nodes/              # Custom node components
+│   ├── NodePalette.tsx     # Draggable node library
+│   ├── WorkflowCanvas.tsx  # Main canvas
+│   ├── Toolbar.tsx         # Top action bar
+│   └── PropertiesPanel.tsx # Node configuration
+├── services/
+│   ├── temporalApi.ts      # Backend API client
+│   └── workflowSerializer.ts # Workflow conversion
+├── store/
+│   └── workflowStore.ts    # Zustand state
+├── types/
+│   └── workflow.ts         # TypeScript definitions
+├── config/
+│   └── api.ts              # API configuration
+├── App.tsx                 # Main component
+├── index.css               # Design system
+└── main.tsx                # Entry point</code></pre>
+
+    <h1 id="architecture">4. Architecture Overview</h1>
+
+    <h2>High-Level Architecture</h2>
+
+    <div class="architecture-diagram">
+        ┌─────────────────────────────────────────────────────────┐
+        │ User Interface │
+        ├─────────────┬──────────────┬──────────────┬─────────────┤
+        │ NodePalette │WorkflowCanvas│PropertiesPanel│ Toolbar │
+        └─────────────┴──────────────┴──────────────┴─────────────┘
+        │
+        ▼
+        ┌──────────────────┐
+        │ Zustand Store │ ◄── State Management
+        └──────────────────┘
+        │
+        ▼
+        ┌──────────────────┐
+        │ Workflow Serializer│ ◄── Data Transformation
+        └──────────────────┘
+        │
+        ▼
+        ┌──────────────────┐
+        │ Temporal API │ ◄── Backend Communication
+        └──────────────────┘
+        │
+        ▼
+        ┌──────────────────┐
+        │ Go Temporal Backend│
+        └──────────────────┘
+    </div>
+
+    <h2>Data Flow</h2>
+
+    <ol>
+        <li><strong>User Interaction</strong> → Drag node from palette</li>
+        <li><strong>Canvas Update</strong> → React Flow handles positioning</li>
+        <li><strong>State Update</strong> → Zustand store updates nodes array</li>
+        <li><strong>Serialization</strong> → Convert to Temporal format</li>
+        <li><strong>API Call</strong> → Send to backend</li>
+        <li><strong>Backend Processing</strong> → Temporal executes workflow</li>
+    </ol>
+
+    <h1 id="design-system">5. Design System</h1>
+
+    <h2>CSS Variables</h2>
+
+    <p>Create a comprehensive design system in <code>src/index.css</code>:</p>
+
+    <pre><code>:root {
+  /* Color Palette - Premium Dark Mode */
+  --color-bg-primary: #0a0a0f;
+  --color-bg-secondary: #13131a;
+  --color-bg-tertiary: #1a1a24;
+  --color-surface: rgba(30, 30, 45, 0.6);
+  
+  /* Accent Colors */
+  --color-primary: #6366f1;
+  --color-secondary: #8b5cf6;
+  --color-accent: #ec4899;
+  --color-success: #10b981;
+  
+  /* Spacing System */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  
+  /* Typography */
+  --font-family: 'Inter', sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+}</code></pre>
+
+    <div class="success-box">
+        <h3>Design Principles</h3>
+        <ul>
+            <li><strong>Dark Mode First</strong> - Reduces eye strain, modern aesthetic</li>
+            <li><strong>Glassmorphism</strong> - Frosted glass effects with backdrop blur</li>
+            <li><strong>Consistent Spacing</strong> - 4px base unit (0.25rem)</li>
+            <li><strong>Color Coding</strong> - Different colors for different node types</li>
+        </ul>
+    </div>
+
+    <h2>Glassmorphic Components</h2>
+
+    <pre><code>.glass-card {
+  background: var(--color-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}</code></pre>
+
+    <h1 id="type-definitions">6. Type Definitions</h1>
+
+    <p>Create <code>src/types/workflow.ts</code>:</p>
+
+    <pre><code>export type NodeType = 'start' | 'end' | 'activity' | 
+                       'decision' | 'timer' | 'signal';
+
+export interface NodeData {
+  label: string;
+  type: NodeType;
+  config?: ActivityConfig | DecisionConfig | 
+           TimerConfig | SignalConfig;
+}
+
+export interface ActivityConfig {
+  activityName: string;
+  parameters?: Record&lt;string, any&gt;;
+  timeout?: number;
+  retryPolicy?: RetryPolicy;
+}
+
+export interface WorkflowDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  nodes: WorkflowNode[];
+  edges: WorkflowEdge[];
+  createdAt: string;
+  updatedAt: string;
+}</code></pre>
+
+    <div class="highlight-box">
+        <h3>TypeScript Benefits</h3>
+        <ul>
+            <li><strong>Type Safety</strong> - Catch errors at compile time</li>
+            <li><strong>IntelliSense</strong> - Better autocomplete in IDE</li>
+            <li><strong>Self-Documentation</strong> - Types serve as documentation</li>
+            <li><strong>Refactoring</strong> - Easier to refactor with confidence</li>
+        </ul>
+    </div>
+
+    <h1 id="state-management">7. State Management</h1>
+
+    <h2>Zustand Store</h2>
+
+    <p>Create <code>src/store/workflowStore.ts</code>:</p>
+
+    <pre><code>import { create } from 'zustand';
+import { Node, Edge } from 'reactflow';
+
+interface WorkflowState {
+  nodes: Node[];
+  edges: Edge[];
+  selectedNode: Node | null;
+  
+  // Actions
+  setNodes: (nodes: Node[]) => void;
+  addNode: (node: Node) => void;
+  updateNodeData: (nodeId: string, data: Partial&lt;NodeData&gt;) => void;
+  deleteNode: (nodeId: string) => void;
+}
+
+export const useWorkflowStore = create&lt;WorkflowState&gt;((set, get) => ({
+  nodes: [],
+  edges: [],
+  selectedNode: null,
+  
+  addNode: (node) => set({ 
+    nodes: [...get().nodes, node] 
+  }),
+  
+  deleteNode: (nodeId) => set({
+    nodes: get().nodes.filter((node) => node.id !== nodeId),
+    edges: get().edges.filter(
+      (edge) => edge.source !== nodeId && edge.target !== nodeId
+    ),
+  }),
+}));</code></pre>
+
+    <div class="success-box">
+        <h3>Why Zustand?</h3>
+        <ul>
+            <li>Minimal boilerplate - No providers or reducers</li>
+            <li>React hooks - Natural React integration</li>
+            <li>TypeScript support - Excellent type inference</li>
+            <li>Small bundle - Only 1KB gzipped</li>
+        </ul>
+    </div>
+
+    <h1 id="api-integration">8. API Integration</h1>
+
+    <h2>API Configuration</h2>
+
+    <p>Create <code>src/config/api.ts</code>:</p>
+
+    <pre><code>export const API_CONFIG = {
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
+  timeout: 10000,
+  endpoints: {
+    workflows: '/api/workflows',
+    execute: (id: string) => `/api/workflows/${id}/execute`,
+    status: (id: string) => `/api/workflows/${id}/status`,
+  },
+};</code></pre>
+
+    <h2>API Service Layer</h2>
+
+    <pre><code>import axios from 'axios';
+import { API_CONFIG } from '../config/api';
+
+const api = axios.create({
+  baseURL: API_CONFIG.baseURL,
+  timeout: API_CONFIG.timeout,
+  headers: { 'Content-Type': 'application/json' },
+});
+
+export const temporalApi = {
+  async saveWorkflow(workflow: WorkflowDefinition) {
+    try {
+      const response = await api.post(
+        API_CONFIG.endpoints.workflows, 
+        workflow
+      );
+      return { success: true, data: response.data };
+    } catch (error: any) {
+      return { 
+        success: false, 
+        error: error.message || 'Failed to save workflow' 
+      };
+    }
+  },
+};</code></pre>
+
+    <h1 id="custom-nodes">9. Custom Node Components</h1>
+
+    <h2>Activity Node</h2>
+
+    <p>Create <code>src/components/nodes/ActivityNode.tsx</code>:</p>
+
+    <pre><code>import { memo } from 'react';
+import { Handle, Position, NodeProps } from 'reactflow';
+import { Zap } from 'lucide-react';
+
+export const ActivityNode = memo(({ data, selected }: NodeProps) => {
+  return (
+    &lt;div className={`custom-node activity-node ${selected ? 'selected' : ''}`}&gt;
+      &lt;Handle type="target" position={Position.Left} id="activity-input" /&gt;
+      
+      &lt;div className="node-header"&gt;
+        &lt;Zap size={18} /&gt;
+        &lt;span&gt;Activity&lt;/span&gt;
+      &lt;/div&gt;
+      
+      &lt;div className="node-content"&gt;
+        &lt;div className="node-label"&gt;{data.label}&lt;/div&gt;
+      &lt;/div&gt;
+      
+      &lt;Handle type="source" position={Position.Right} id="activity-output" /&gt;
+    &lt;/div&gt;
+  );
+});</code></pre>
+
+    <div class="highlight-box">
+        <h3>Key Concepts</h3>
+        <ul>
+            <li><strong>memo()</strong> - Prevents unnecessary re-renders</li>
+            <li><strong>Handles</strong> - Connection points (source/target)</li>
+            <li><strong>Position</strong> - Where handles appear</li>
+            <li><strong>Selected State</strong> - Visual feedback</li>
+        </ul>
+    </div>
+
+    <h1 id="workflow-canvas">10. Workflow Canvas</h1>
+
+    <p>Create <code>src/components/WorkflowCanvas.tsx</code>:</p>
+
+    <pre><code>import ReactFlow, { Background, Controls, MiniMap } from 'reactflow';
+import 'reactflow/dist/style.css';
+
+export function WorkflowCanvas() {
+  const { nodes, edges, onNodesChange, onEdgesChange } = useWorkflowStore();
+
+  return (
+    &lt;ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      nodeTypes={nodeTypes}
+      fitView
+    &gt;
+      &lt;Background variant="dots" gap={16} size={1} /&gt;
+      &lt;Controls /&gt;
+      &lt;MiniMap /&gt;
+    &lt;/ReactFlow&gt;
+  );
+}</code></pre>
+
+    <h1 id="ui-components">11. UI Components</h1>
+
+    <h2>Node Palette</h2>
+
+    <pre><code>export function NodePalette() {
+  const onDragStart = (event: DragEvent, nodeType: NodeType) => {
+    event.dataTransfer.setData('application/reactflow', nodeType);
+    event.dataTransfer.effectAllowed = 'move';
+  };
+
+  return (
+    &lt;div className="node-palette glass-card"&gt;
+      {nodeTypes.map((node) => (
+        &lt;div
+          key={node.type}
+          draggable
+          onDragStart={(e) => onDragStart(e, node.type)}
+        &gt;
+          {node.label}
+        &lt;/div&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+    <h1 id="testing">12. Testing & Verification</h1>
+
+    <h2>Manual Testing Checklist</h2>
+
+    <div class="success-box">
+        <h3>✅ Drag-and-Drop</h3>
+        <ul>
+            <li>Drag each node type from palette</li>
+            <li>Verify nodes appear at correct position</li>
+            <li>Check smooth drag animations</li>
+        </ul>
+    </div>
+
+    <div class="success-box">
+        <h3>✅ Node Connections</h3>
+        <ul>
+            <li>Connect two nodes</li>
+            <li>Verify edge appears</li>
+            <li>Test connection validation</li>
+        </ul>
+    </div>
+
+    <h1 id="deployment">13. Deployment</h1>
+
+    <h2>Build for Production</h2>
+
+    <pre><code># Create optimized build
+npm run build
+
+# Preview production build
+npm run preview</code></pre>
+
+    <h2>Deploy to Vercel</h2>
+
+    <pre><code># Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel</code></pre>
+
+    <h1 id="best-practices">14. Best Practices</h1>
+
+    <h2>Component Organization</h2>
+
+    <div class="success-box">
+        <h3>✅ Do:</h3>
+        <ul>
+            <li>One component per file</li>
+            <li>Group related components in folders</li>
+            <li>Use index.ts for clean imports</li>
+        </ul>
+    </div>
+
+    <div class="error-box">
+        <h3>❌ Don't:</h3>
+        <ul>
+            <li>Mix multiple components in one file</li>
+            <li>Create deeply nested folder structures</li>
+        </ul>
+    </div>
+
+    <h2>State Management</h2>
+
+    <div class="success-box">
+        <h3>✅ Do:</h3>
+        <ul>
+            <li>Keep state as close to usage as possible</li>
+            <li>Use Zustand for global state</li>
+            <li>Memoize expensive computations</li>
+        </ul>
+    </div>
+
+    <h2>Common Pitfalls & Solutions</h2>
+
+    <div class="warning-box">
+        <h3>Problem: Nodes Not Dragging</h3>
+        <p><strong>Cause:</strong> Missing <code>draggable</code> attribute</p>
+        <p><strong>Solution:</strong></p>
+        <pre><code>&lt;div draggable onDragStart={(e) => onDragStart(e, nodeType)}&gt;</code></pre>
+    </div>
+
+    <div class="warning-box">
+        <h3>Problem: State Not Updating</h3>
+        <p><strong>Cause:</strong> Mutating state directly</p>
+        <p><strong>Solution:</strong></p>
+        <pre><code>// ✅ Correct
+setNodes([...nodes, newNode]);</code></pre>
+    </div>
+
+    <h1>Conclusion</h1>
+
+    <p>You've now learned how to build a production-ready workflow builder from scratch! This tutorial covered:</p>
+
+    <ul>
+        <li>✅ Project setup with Vite + React + TypeScript</li>
+        <li>✅ Premium dark mode design system</li>
+        <li>✅ Custom React Flow nodes</li>
+        <li>✅ State management with Zustand</li>
+        <li>✅ API integration patterns</li>
+        <li>✅ Drag-and-drop functionality</li>
+        <li>✅ TypeScript best practices</li>
+        <li>✅ Deployment strategies</li>
+    </ul>
+
+    <div class="highlight-box">
+        <h3>Key Takeaways</h3>
+        <ul>
+            <li>Start with a solid architecture</li>
+            <li>Use TypeScript for type safety</li>
+            <li>Keep components small and focused</li>
+            <li>Implement proper error handling</li>
+            <li>Test thoroughly before deployment</li>
+        </ul>
+    </div>
+
+    <p style="text-align: center; margin-top: 40px; font-size: 1.5em; color: #6366f1;">Happy coding! 🚀</p>
+</body>
+
+</html>
